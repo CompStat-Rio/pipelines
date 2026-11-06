@@ -1,0 +1,11 @@
+# Credenciais (todas as pastas)
+.env
+rj-ssm-dev-*.json
+**/credentials*.json
+**/service_account*.json
+
+# Ambientes virtuais
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/

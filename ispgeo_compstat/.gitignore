@@ -1,0 +1,12 @@
+# Credenciais
+.env
+rj-ssm-dev-*.json
+
+# Ambiente virtual
+.venv/
+__pycache__/
+
+# Dados gerados
+output/
+output_unificado/
+*.csv
