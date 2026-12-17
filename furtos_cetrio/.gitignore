@@ -1,0 +1,17 @@
+# Ambiente virtual
+.venv/
+
+# Variáveis de ambiente e credenciais — NUNCA commitar
+.env
+*.json
+
+# Arquivos gerados pelo pipeline
+output_pipeline/
+_download_tmp/
+data_src_sigom/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/

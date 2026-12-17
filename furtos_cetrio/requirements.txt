@@ -1,0 +1,9 @@
+pandas
+openpyxl
+google-cloud-bigquery
+google-cloud-bigquery-storage
+db-dtypes
+pyarrow
+selenium
+webdriver-manager
+python-dotenv
