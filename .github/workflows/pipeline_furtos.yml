@@ -46,4 +46,4 @@ jobs:
           credentials_json: ${{ secrets.GCP_SA_JSON }}
 
       - name: Executar pipeline
-        run: python furtos_cetrio/pipeline_furtos.py
+        run: python furtos_cetrio/pipeline_furtos.py 2>&1
