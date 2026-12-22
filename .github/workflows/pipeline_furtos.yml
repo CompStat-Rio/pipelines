@@ -1,0 +1,50 @@
+name: Pipeline Furtos de Semáforos
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # 08:00 America/Sao_Paulo (UTC-3)
+  workflow_dispatch:        # permite rodar manualmente pelo GitHub
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Google Chrome
+        run: |
+          wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+          echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo apt-get update -q
+          sudo apt-get install -y google-chrome-stable
+
+      - name: Instalar dependências Python
+        run: |
+          pip install --upgrade pip
+          pip install -r furtos_cetrio/requirements.txt
+
+      - name: Criar .env
+        run: |
+          cat > furtos_cetrio/.env << 'EOF'
+          SIGOM_URL=${{ secrets.SIGOM_URL }}
+          SIGOM_EMAIL=${{ secrets.SIGOM_EMAIL }}
+          SIGOM_SENHA=${{ secrets.SIGOM_SENHA }}
+          BQ_PROJECT_ID=${{ secrets.BQ_PROJECT_ID }}
+          BQ_DATASET_ID=${{ secrets.BQ_DATASET_ID }}
+          BQ_TABLE_ID=${{ secrets.BQ_TABLE_ID }}
+          BQ_CREDENCIAL_JSON=rj-ssm-dev-15e415551892.json
+          DRIVE_FOLDER_ID=${{ secrets.DRIVE_FOLDER_ID }}
+          EOF
+
+      - name: Criar JSON do service account
+        run: echo '${{ secrets.GCP_SA_JSON }}' > furtos_cetrio/rj-ssm-dev-15e415551892.json
+
+      - name: Executar pipeline
+        run: python furtos_cetrio/pipeline_furtos.py
