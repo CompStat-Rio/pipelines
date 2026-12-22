@@ -27,17 +27,18 @@ jobs:
           pip install -r furtos_cetrio/requirements.txt
 
       - name: Criar .env
+        env:
+          SIGOM_URL: ${{ secrets.SIGOM_URL }}
+          SIGOM_EMAIL: ${{ secrets.SIGOM_EMAIL }}
+          SIGOM_SENHA: ${{ secrets.SIGOM_SENHA }}
+          BQ_PROJECT_ID: ${{ secrets.BQ_PROJECT_ID }}
+          BQ_DATASET_ID: ${{ secrets.BQ_DATASET_ID }}
+          BQ_TABLE_ID: ${{ secrets.BQ_TABLE_ID }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: |
-          cat > furtos_cetrio/.env << EOF
-SIGOM_URL=${{ secrets.SIGOM_URL }}
-SIGOM_EMAIL=${{ secrets.SIGOM_EMAIL }}
-SIGOM_SENHA=${{ secrets.SIGOM_SENHA }}
-BQ_PROJECT_ID=${{ secrets.BQ_PROJECT_ID }}
-BQ_DATASET_ID=${{ secrets.BQ_DATASET_ID }}
-BQ_TABLE_ID=${{ secrets.BQ_TABLE_ID }}
-BQ_CREDENCIAL_JSON=rj-ssm-dev-15e415551892.json
-DRIVE_FOLDER_ID=${{ secrets.DRIVE_FOLDER_ID }}
-EOF
+          printf "SIGOM_URL=%s\nSIGOM_EMAIL=%s\nSIGOM_SENHA=%s\nBQ_PROJECT_ID=%s\nBQ_DATASET_ID=%s\nBQ_TABLE_ID=%s\nBQ_CREDENCIAL_JSON=rj-ssm-dev-15e415551892.json\nDRIVE_FOLDER_ID=%s\n" \
+            "$SIGOM_URL" "$SIGOM_EMAIL" "$SIGOM_SENHA" "$BQ_PROJECT_ID" "$BQ_DATASET_ID" "$BQ_TABLE_ID" "$DRIVE_FOLDER_ID" \
+            > furtos_cetrio/.env
 
       - name: Criar JSON do service account
         env:
