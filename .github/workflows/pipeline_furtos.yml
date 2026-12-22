@@ -43,7 +43,7 @@ jobs:
       - name: Criar JSON do service account
         env:
           GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
-        run: echo "$GCP_SA_JSON" > furtos_cetrio/rj-ssm-dev-15e415551892.json
+        run: echo "$GCP_SA_JSON" | base64 --decode > furtos_cetrio/rj-ssm-dev-15e415551892.json
 
       - name: Executar pipeline
         run: python furtos_cetrio/pipeline_furtos.py
