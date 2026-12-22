@@ -2,7 +2,7 @@ name: Pipeline Furtos de Semáforos
 
 on:
   schedule:
-    - cron: '0 11 * * *'   # 08:00 America/Sao_Paulo (UTC-3)
+    - cron: '0 11 * * 1'   # Segunda-feira 08:00 America/Sao_Paulo (UTC-3)
   workflow_dispatch:        # permite rodar manualmente pelo GitHub
 
 jobs:
@@ -44,25 +44,6 @@ jobs:
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GCP_SA_JSON }}
-
-      - name: Verificar credenciais GCP
-        run: |
-          python -c "
-          import os, json, google.auth, google.auth.transport.requests
-          path = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS', 'NAO DEFINIDO')
-          print('Arquivo:', path)
-          with open(path) as f:
-              data = json.load(f)
-          print('Tipo:', data.get('type'))
-          print('Email:', data.get('client_email'))
-          key = data.get('private_key', '')
-          print('Inicio da chave:', key[:40])
-          print('Tamanho da chave:', len(key))
-          creds, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
-          req = google.auth.transport.requests.Request()
-          creds.refresh(req)
-          print('Auth OK! Token obtido.')
-          "
 
       - name: Executar pipeline
         run: python furtos_cetrio/pipeline_furtos.py 2>&1
