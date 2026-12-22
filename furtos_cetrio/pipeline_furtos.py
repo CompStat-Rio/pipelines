@@ -62,8 +62,9 @@ PASTAS_MONITORADAS = [
 ]
 
 # ── Google Drive ──────────────────────────────────────────────────────────────
+_cred_path = os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or CREDENCIAL_JSON
 _drive_creds = service_account.Credentials.from_service_account_file(
-    CREDENCIAL_JSON,
+    _cred_path,
     scopes=['https://www.googleapis.com/auth/drive',
             'https://www.googleapis.com/auth/cloud-platform'],
 )
@@ -309,7 +310,7 @@ def processar(arquivo_xlsx):
 # ── BigQuery ──────────────────────────────────────────────────────────────────
 def carregar_bigquery(df):
     credentials = service_account.Credentials.from_service_account_file(
-        CREDENCIAL_JSON,
+        os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or CREDENCIAL_JSON,
         scopes=['https://www.googleapis.com/auth/cloud-platform'],
     )
     client = bigquery.Client(project=PROJECT_ID, credentials=credentials)
