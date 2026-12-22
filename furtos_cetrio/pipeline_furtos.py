@@ -12,6 +12,7 @@ import time
 import pandas as pd
 from datetime import date
 from dotenv import load_dotenv
+import google.auth
 from google.cloud import bigquery
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -62,12 +63,13 @@ PASTAS_MONITORADAS = [
 ]
 
 # ── Google Drive ──────────────────────────────────────────────────────────────
-_cred_path = os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or CREDENCIAL_JSON
-_drive_creds = service_account.Credentials.from_service_account_file(
-    _cred_path,
-    scopes=['https://www.googleapis.com/auth/drive',
-            'https://www.googleapis.com/auth/cloud-platform'],
-)
+_SCOPES = ['https://www.googleapis.com/auth/drive',
+           'https://www.googleapis.com/auth/cloud-platform']
+if os.getenv('GOOGLE_APPLICATION_CREDENTIALS'):
+    _drive_creds, _ = google.auth.default(scopes=_SCOPES)
+else:
+    _drive_creds = service_account.Credentials.from_service_account_file(
+        CREDENCIAL_JSON, scopes=_SCOPES)
 drive_service = build('drive', 'v3', credentials=_drive_creds)
 
 def _get_or_create_subfolder(nome):
@@ -309,10 +311,12 @@ def processar(arquivo_xlsx):
 
 # ── BigQuery ──────────────────────────────────────────────────────────────────
 def carregar_bigquery(df):
-    credentials = service_account.Credentials.from_service_account_file(
-        os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or CREDENCIAL_JSON,
-        scopes=['https://www.googleapis.com/auth/cloud-platform'],
-    )
+    if os.getenv('GOOGLE_APPLICATION_CREDENTIALS'):
+        credentials, _ = google.auth.default(
+            scopes=['https://www.googleapis.com/auth/cloud-platform'])
+    else:
+        credentials = service_account.Credentials.from_service_account_file(
+            CREDENCIAL_JSON, scopes=['https://www.googleapis.com/auth/cloud-platform'])
     client = bigquery.Client(project=PROJECT_ID, credentials=credentials)
     schema = [
         bigquery.SchemaField('id_cadastro',        'INTEGER'),
