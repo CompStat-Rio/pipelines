@@ -131,6 +131,7 @@ def _arquivos_completos_novos(antes, t_ref):
 def extrair_sigom():
     os.makedirs(PASTA_DOWNLOAD_TMP, exist_ok=True)
 
+    download_dir = os.path.abspath(PASTA_DOWNLOAD_TMP)
     options = Options()
     options.add_argument('--headless=new')
     options.add_argument('--no-sandbox')
@@ -138,6 +139,12 @@ def extrair_sigom():
     options.add_argument('--disable-gpu')
     options.add_argument('--disable-extensions')
     options.add_argument('--disable-background-networking')
+    options.add_experimental_option('prefs', {
+        'download.default_directory': download_dir,
+        'download.prompt_for_download': False,
+        'download.directory_upgrade': True,
+        'safebrowsing.enabled': False,
+    })
 
     driver = webdriver.Chrome(
         service=Service(ChromeDriverManager().install()),
@@ -146,7 +153,7 @@ def extrair_sigom():
     driver.set_page_load_timeout(30)
     driver.execute_cdp_cmd('Page.setDownloadBehavior', {
         'behavior'    : 'allow',
-        'downloadPath': os.path.abspath(PASTA_DOWNLOAD_TMP),
+        'downloadPath': download_dir,
     })
     wait = WebDriverWait(driver, 60)
 
