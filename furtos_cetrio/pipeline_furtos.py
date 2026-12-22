@@ -233,6 +233,13 @@ def extrair_sigom():
                 break
 
         if not arquivo_baixado:
+            # Log de diagnóstico: mostrar o que existe nas pastas monitoradas e home
+            for pasta in PASTAS_MONITORADAS + [os.path.expanduser('~'), '/tmp']:
+                try:
+                    arquivos = os.listdir(pasta)
+                    log.info('  DIR %s: %s', pasta, arquivos)
+                except Exception as e:
+                    log.info('  DIR %s: erro - %s', pasta, e)
             raise FileNotFoundError('Download nao concluido em 120 segundos.')
 
         os.makedirs(PASTA_DATA_SRC, exist_ok=True)
