@@ -6,9 +6,11 @@ import glob
 import io
 import logging
 import os
+import re
 import shutil
 import sys
 import time
+import unicodedata
 import pandas as pd
 from datetime import date
 from dotenv import load_dotenv
@@ -269,11 +271,17 @@ def processar(arquivo_xlsx):
         'Origem'                : 'origem',
         'Chamado 1746'          : 'chamado_problema',
         'Problema/Serviço'      : 'problema',
+        'Problema'              : 'problema',
         'Interseção'            : 'intersecao',
         'Código do controlador' : 'id_controlador',
+        'CTRL'                  : 'id_controlador',
+        'Int.Prioritária?'      : 'prioritaria',
         'Bairro'                : 'bairro',
         'Latitude'              : 'latitude',
+        'Lat'                   : 'latitude',
         'Longitude'             : 'longitude',
+        'Long'                  : 'longitude',
+        'Ações'                 : 'acoes',
     })
 
     df['data_hora_cadastro'] = pd.to_datetime(df['data_hora_cadastro'], dayfirst=True, errors='coerce')
@@ -292,6 +300,12 @@ def processar(arquivo_xlsx):
     df['id_mes_cadastro'] = dt.dt.month.astype('Int64')
     df['mes_cadastro']    = dt.dt.month.map(MESES_PT)
     df['ano_cadastro']    = dt.dt.year.astype('Int64')
+
+    # Sanitiza nomes de colunas restantes para BigQuery
+    def _bq_col(name):
+        name = unicodedata.normalize('NFKD', str(name)).encode('ascii', 'ignore').decode()
+        return re.sub(r'\W+', '_', name).strip('_').lower() or 'col'
+    df.columns = [_bq_col(c) for c in df.columns]
 
     df = df.reset_index(drop=True)
     df.insert(0, 'id_cadastro', df.index + 1)
